@@ -10,3 +10,11 @@
 .mock-worksheet img{display:block;width:100%;height:auto;max-width:950px;margin:14px auto}
 .mock-worksheet .choice-box>div{padding:3px 0}
 .mock-worksheet .task-img-wrap{margin:16px 0}
+
+
+/* Day 60 original flow-chart and option banks. */
+.mock-worksheet .d60-flow-box{border:1px solid #d6e1ee;border-radius:9px;padding:15px 18px;background:var(--surface,#fff);line-height:1.8}
+.mock-worksheet .d60-flow-arrow{text-align:center;font-size:24px;line-height:1.4;color:#5d7893;margin:5px 0}
+.mock-worksheet .d60-bank-option{display:flex;gap:12px;align-items:baseline;padding:5px 0}
+.mock-worksheet .d60-bank-letter{font-weight:700;min-width:20px;color:#244768}
+.mock-worksheet .d60-gap{white-space:nowrap}
