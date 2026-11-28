@@ -150,3 +150,18 @@
   white-space: normal;
   hyphens: auto;
 }
+
+
+/* Day 60 only: map and Q17–20 share the same top-aligned grid row. */
+@media(min-width:900px){
+ html .mock-section-shell .ls-question-paper .ls-block.mock-day60-map-block{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,1fr);align-items:start;gap:16px 22px}
+ html .mock-section-shell .ls-question-paper .mock-day60-map-block>.ls-block-head{grid-column:1/-1;grid-row:1}
+ html .mock-section-shell .ls-question-paper .mock-day60-map-block>.ls-map-image-wrap{grid-column:1;grid-row:2!important;margin:0;align-self:start;min-width:0}
+ html .mock-section-shell .ls-question-paper .mock-day60-map-block>.ls-match-list{grid-column:2;grid-row:2!important;align-self:start;margin:0;padding-top:0;min-width:0}
+}
+@media(max-width:899px){
+ html .mock-section-shell .ls-question-paper .ls-block.mock-day60-map-block{display:block}
+ html .mock-section-shell .ls-question-paper .mock-day60-map-block>.ls-map-image-wrap,
+ html .mock-section-shell .ls-question-paper .mock-day60-map-block>.ls-match-list{grid-column:auto;grid-row:auto!important;width:100%;min-width:0}
+ html .mock-section-shell .ls-question-paper .mock-day60-map-block>.ls-match-list{margin-top:12px;padding-top:0}
+}

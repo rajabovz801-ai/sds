@@ -78,7 +78,9 @@ function sanitizeListening(payload:Obj,input:any){
  }
  return out;
 }
-function listeningNormalizer(payload:Obj){
+function listeningNormalizer(payload:Obj,question?:number){
+ // A phone number remains the same regardless of grouping spaces, hyphens or parentheses.
+ if(Number(payload.mock_day)===60&&question===2)return (value:unknown)=>norm(value).replace(/[\s()\-]/g,"");
  return Number(payload.mock_day)===46
   ? (value:unknown)=>String(value??"").normalize("NFKC").toLowerCase().replace(/[’‘]/g,"'").replace(/[.,\-\/]+/g," ").replace(/\s+/g," ").trim()
   : norm;
@@ -90,7 +92,8 @@ function gradeListening(payload:Obj,answers:Record<string,string>){
  for(const [id,g] of Object.entries(groups) as [string,any][]){for(const q of g.questions||[])byQ.set(Number(q),{id,correct:(g.correct||[]).map(String)})}
  const used=new Map<string,Set<string>>();const status:Record<string,boolean>={};let score=0;
  for(let q=1;q<=40;q++){
-  const given=normalize(answers[String(q)]);let ok=false;
+  const normalizeAnswer=listeningNormalizer(payload,q);
+  const given=normalizeAnswer(answers[String(q)]);let ok=false;
   const group=byQ.get(q);
   if(group){
    const set=used.get(group.id)||new Set<string>();
@@ -98,7 +101,7 @@ function gradeListening(payload:Obj,answers:Record<string,string>){
    if(ok){set.add(given);used.set(group.id,set)}
   }else{
    const valid=Array.isArray(key[String(q)])?key[String(q)]:[key[String(q)]];
-   ok=!!given&&valid.some((v:any)=>normalize(v)===given);
+   ok=!!given&&valid.some((v:any)=>normalizeAnswer(v)===given);
   }
   status[String(q)]=ok;if(ok)score++;
  }
@@ -133,10 +136,9 @@ function gradeReading(passages:Obj[],answers:Record<string,string>){
 }
 function answerReview(src:Obj,lAnswers:Obj,rAnswers:Obj){
  const payload=src.listening.payload, key=payload.answer_key||{}, groups=payload.pair_groups||{};
- const normalize=listeningNormalizer(payload);
  const used=new Map<string,Set<string>>();
  const listening=Array.from({length:40},(_,i)=>{
-  const number=i+1,submitted=String(lAnswers[number]||""),given=normalize(submitted);
+  const number=i+1,normalize=listeningNormalizer(payload,number),submitted=String(lAnswers[number]||""),given=normalize(submitted);
   const group=Object.entries(groups).find(([,g]:[string,any])=>(g.questions||[]).includes(number)) as [string,any]|undefined;
   const correct=group?group[1].correct:key[number]||[];
   const seen=group?(used.get(group[0])||new Set<string>()):null;
@@ -617,4 +619,5 @@ export async function POST(req:NextRequest){
   return json({detail:"Unknown Full Mock action."},400);
  }catch(e){console.error("mock POST",e);return json({detail:"Could not update Full Mock."},500)}
 }
+
 
